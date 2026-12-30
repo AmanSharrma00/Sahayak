@@ -1,8 +1,32 @@
+const dotenv = require("dotenv");
+const path = require("path");
+
+const isLocal = process.argv.includes("--local");
+
+const envResult = dotenv.config({
+  path: path.join(
+    __dirname,
+    isLocal ? ".env.development.local" : ".env"
+  ),
+  override: isLocal
+});
+
+if (isLocal) {
+  if (envResult.error) {
+    throw new Error("Development environment file is missing");
+  }
+
+  if (process.env.MONGO_URI !==
+      "mongodb://127.0.0.1:27017/sahayak_dev") {
+    throw new Error("Unsafe development database configuration");
+  }
+}
+
 const connectDB = require("./config/db");
 const express = require("express");
-const dotenv = require("dotenv");
 const cors = require("cors");
 const helmet = require("helmet");
+
 const authRoutes = require("./routes/authRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
 const productRoutes = require("./routes/productRoutes");
@@ -11,8 +35,6 @@ const cartRoutes = require("./routes/cartRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 
-dotenv.config();
-// ✅ ADD THIS
 connectDB();
 
 const app = express();

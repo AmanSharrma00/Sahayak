@@ -1,4 +1,21 @@
-require('dotenv').config();
+const path = require("path");
+
+const envResult = require("dotenv").config({
+  path: path.join(__dirname, ".env.development.local"),
+  override: true
+});
+
+if (
+  envResult.error ||
+  process.env.MONGO_URI !==
+    "mongodb://127.0.0.1:27017/sahayak_dev"
+) {
+  throw new Error("Seeding is allowed only on the local development database");
+}
+
+if (!process.argv.includes("--reset")) {
+  throw new Error("Use --reset to confirm resetting local sample data");
+}
 const mongoose = require('mongoose');
 const User = require('./models/User');
 const Category = require('./models/Category');
